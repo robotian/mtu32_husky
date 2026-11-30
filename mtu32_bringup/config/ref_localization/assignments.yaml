@@ -11,5 +11,10 @@
     "ros__parameters": {
       "rigid_body": "Rigid Body 1"
     }
+  },
+  "/j100_0921/natnet_ref_pose": {
+    "ros__parameters": {
+      "rigid_body": "Rigid Body 3"
+    }
   }
 }
