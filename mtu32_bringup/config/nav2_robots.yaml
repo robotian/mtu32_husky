@@ -107,5 +107,6 @@ robots:
   # a300_00036:
   #   map: zone_end_2.yaml
   j100_0921:
-    # the lab's mock-up harvesting site in the mocap space, made with the web UI's Map data collect (2026-12-01)
-    map: mocap_space_2.yaml
+    # the lab's mock-up harvesting site, made with the web UI's Map data collect in the mocap frame (map = Motive's
+    # origin; Rigid Body 2, source ref) on 2026-12-02
+    map: mocap_map_3.yaml
