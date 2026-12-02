@@ -7,4 +7,11 @@
     source: ref
 /**/natnet_ref_pose:
   ros__parameters:
-    base_link_offset: [-0.04602, 0.26771, -0.00643, -0.00735, -0.00252, -0.66892, 0.7433]
+    # Rigid Body 2 (the 5 markers on the plate on the GPS bar), measured 2026-12-02 without driving: Motive's marker
+    # positions in the body frame matched to a top-down photo (similarity fit, 1.6 mm), the two antenna centres
+    # mapped through it, base_link = 0.299 m behind their midpoint (URDF: top bar 0.259 + antenna 0.04, checked by
+    # tape: 40 mm bar -> antenna, 560 mm between antennas), yaw from the antenna line (±0.5°), z = base_link
+    # 0.0635 m above Motive's floor. Not from calibrate_ref_offset.py's turn in place: a skid-steer's spin centre
+    # isn't base_link. (Rigid Body 3's turn-in-place value was [-0.04602, 0.26771, -0.00643, -0.00735, -0.00252,
+    # -0.66892, 0.7433].)
+    base_link_offset: [0.0254, -0.34901, -0.7244, 0.0, 0.0, 0.73516, 0.67789]
