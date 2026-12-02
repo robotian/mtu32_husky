@@ -14,7 +14,7 @@
   },
   "/j100_0921/natnet_ref_pose": {
     "ros__parameters": {
-      "rigid_body": "Rigid Body 3"
+      "rigid_body": "Rigid Body 2"
     }
   }
 }
