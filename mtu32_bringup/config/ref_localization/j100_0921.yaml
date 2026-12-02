@@ -1,3 +1,10 @@
+/**/ref_localizer:
+  ros__parameters:
+    # The lab (mock-up harvesting site in the mocap space): Motive only, never GPS. With auto, Rigid Body 3
+    # dropping out switched map -> odom to GPS (indoors, metres off, and another frame) several times a second, and
+    # the first lab map (mocap_space_1) was drawn in GPS's frame (2026-12-01). With ref, map -> odom stops while
+    # Motive doesn't track the robot. map = Motive's origin (ref_localization.yaml: anchor fixed, identity).
+    source: ref
 /**/natnet_ref_pose:
   ros__parameters:
     base_link_offset: [-0.04602, 0.26771, -0.00643, -0.00735, -0.00252, -0.66892, 0.7433]
