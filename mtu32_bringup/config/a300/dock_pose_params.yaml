@@ -4,7 +4,12 @@
       target_frame: "husky_charger_april"
       output_frame: "base_link"
       output_pose_topic: "detected_dock_pose"
-      timeout: 0.1
+      # newest tag TF older than this: not published. Was 0.1 s: the camera -> apriltag -> TF chain alone takes
+      # ~0.08 s (j100_0921 docked, 2026-12-02: median 0.082, p99 0.146, max 0.183 s), so a third of the
+      # lookups were dropped and a burst of slow frames left the docking server without a detection for its
+      # external_detection_timeout (a dock aborted "Lost detection"). The docking server checks freshness itself
+      # and uses each detection at its own stamp; this only catches a stopped tag publisher.
+      timeout: 0.5
       frequency: 10.0
 
   tf2_unloader_pose_node:
@@ -12,7 +17,7 @@
       target_frame: "unloading_station_april"
       output_frame: "base_link"
       output_pose_topic: "detected_dock_pose"
-      timeout: 0.1
+      timeout: 0.5
       frequency: 10.0
 
   # tf2_wiferion_charger_pose_node:
