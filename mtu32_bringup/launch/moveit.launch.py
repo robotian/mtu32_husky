@@ -152,6 +152,17 @@ def launch_setup(context, *args, **kwargs):
     overrides = {'ompl': {'arm_0': {'longest_valid_segment_fraction': 0.0005}}}
     if use_sim_time.perform(context).lower() == 'true':
         overrides['trajectory_execution'] = {'allowed_goal_duration_margin': 12.0}
+    # Per real robot (config/moveit_robots.yaml, keyed by namespace): j100_0921's faster joint limits. Not in the
+    # sim, whose arm drives are slower (stow_arm_cpp robots/j100_0921.yaml's speed scales).
+    robots_file = os.path.join(get_package_share_directory('mtu32_bringup'), 'config', 'moveit_robots.yaml')
+    if use_sim_time.perform(context).lower() != 'true' and os.path.isfile(robots_file):
+        with open(robots_file) as f:
+            mine = (yaml.safe_load(f) or {}).get(namespace) or {}
+
+        def merge(a, b):
+            return {**a, **{k: merge(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
+                            for k, v in b.items()}}
+        overrides = merge(overrides, mine)
     sim_execution = [os.path.join(tempfile.gettempdir(), f'moveit_overrides_{namespace}.yaml')]
     with open(sim_execution[0], 'w') as f:
         yaml.safe_dump({namespace: {'move_group': {'ros__parameters': overrides}}}, f)

@@ -1,0 +1,16 @@
+# Per-robot MoveIt parameters (real robots only: not with use_sim_time), merged by launch/moveit.launch.py into the overrides it loads after the generated
+# /etc/clearpath/manipulators/config/moveit.yaml (so these win): <namespace>: {<move_group ros__parameters>}.
+
+j100_0921:
+  # Gen3 lite joint limits for planning. The generated moveit.yaml caps every joint at 0.5 rad/s (URDF: 1.6, joint 6
+  # 3.2) and joints 2 / 3 at 0.5 / 0.4 rad/s^2: with the cutter's scales (1.0 / 0.8) a 6-patch cut_stem took 233 s;
+  # at 1.0 rad/s and 1.0 rad/s^2 it took 196.7 s, all patches cut (in place on the charger, 2026-12-03). The moves
+  # between the drop pose and the patches went from ~9 / 8-11 s to ~5 / 6 s.
+  robot_description_planning:
+    joint_limits:
+      arm_0_joint_1: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_2: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_3: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_4: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_5: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 10.0}
+      arm_0_joint_6: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 10.0}
