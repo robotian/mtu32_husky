@@ -309,7 +309,9 @@ def launch_setup(context, *args, **kwargs):
         ),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(mtu_launch_dir, 'navigation.launch.py')),
-            launch_arguments=nav2_args.items(),
+            # harvest_approach_server (the executor's precise final approach) runs when the params have its block
+            launch_arguments={**nav2_args,
+                              'harvest_approach': str(isinstance(params.get('harvest_approach_server'), dict))}.items(),
         ),
         # the other robots' footprints for the global costmap's fleet_layer (config/nav2_robots.yaml)
         Node(

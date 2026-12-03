@@ -349,6 +349,74 @@ def generate_launch_description():
         ],
     )
 
+    # The executor's precise final approach to harvest stops (config/<platform>/nav2.yaml harvest_approach_server):
+    # a docking server of its own, with its own lifecycle manager, started when bringup_nav2_map finds its block.
+    # Its cmd_vel goes into the collision monitor (cmd_vel_smoothed, as the velocity smoother's does): the charger's
+    # docking server publishes cmd_vel directly, past the monitor, to be able to touch the charger. Its action and
+    # topics are renamed so they don't meet the charger's.
+    harvest_approach = LaunchConfiguration('harvest_approach')
+    harvest_remappings = remappings + [
+        ('cmd_vel', 'cmd_vel_smoothed'),
+        ('dock_robot', 'precise_dock_robot'),
+        ('undock_robot', 'precise_undock_robot'),
+        ('detected_dock_pose', 'harvest_approach/detected_dock_pose'),
+        ('dock_pose', 'harvest_approach/dock_pose'),
+        ('filtered_dock_pose', 'harvest_approach/filtered_dock_pose'),
+        ('staging_pose', 'harvest_approach/staging_pose'),
+        ('docking_trajectory', 'harvest_approach/docking_trajectory'),
+    ]
+    harvest_manager_params = {'autostart': autostart, 'node_names': ['harvest_approach_server'],
+                              'bond_timeout': BOND_TIMEOUT}
+    load_harvest_nodes = GroupAction(
+        condition=IfCondition(PythonExpression([harvest_approach, ' and not ', use_composition])),
+        actions=[
+            SetParameter('use_sim_time', use_sim_time),
+            Node(
+                package='opennav_docking',
+                executable='opennav_docking',
+                name='harvest_approach_server',
+                output='screen',
+                respawn=use_respawn,
+                respawn_delay=2.0,
+                parameters=[configured_params],
+                arguments=['--ros-args', '--log-level', log_level],
+                remappings=harvest_remappings,
+            ),
+            Node(
+                package='nav2_lifecycle_manager',
+                executable='lifecycle_manager',
+                name='lifecycle_manager_harvest_approach',
+                output='screen',
+                arguments=['--ros-args', '--log-level', log_level],
+                parameters=[harvest_manager_params],
+            ),
+        ],
+    )
+    load_harvest_composable = GroupAction(
+        condition=IfCondition(PythonExpression([harvest_approach, ' and ', use_composition])),
+        actions=[
+            SetParameter('use_sim_time', use_sim_time),
+            LoadComposableNodes(
+                target_container=container_name_full,
+                composable_node_descriptions=[
+                    ComposableNode(
+                        package='opennav_docking',
+                        plugin='opennav_docking::DockingServer',
+                        name='harvest_approach_server',
+                        parameters=[configured_params],
+                        remappings=harvest_remappings,
+                    ),
+                    ComposableNode(
+                        package='nav2_lifecycle_manager',
+                        plugin='nav2_lifecycle_manager::LifecycleManager',
+                        name='lifecycle_manager_harvest_approach',
+                        parameters=[harvest_manager_params],
+                    ),
+                ],
+            ),
+        ],
+    )
+
     # Create the launch description and populate
     ld = LaunchDescription()
 
@@ -364,8 +432,13 @@ def generate_launch_description():
     ld.add_action(declare_container_name_cmd)
     ld.add_action(declare_use_respawn_cmd)
     ld.add_action(declare_log_level_cmd)
+    ld.add_action(DeclareLaunchArgument(
+        'harvest_approach', default_value='False',
+        description='Start harvest_approach_server (the params file has its block)'))
     # Add the actions to launch all of the navigation nodes
     ld.add_action(load_nodes)
     ld.add_action(load_composable_nodes)
+    ld.add_action(load_harvest_nodes)
+    ld.add_action(load_harvest_composable)
 
     return ld

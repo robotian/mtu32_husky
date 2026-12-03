@@ -393,12 +393,7 @@ docking_server:
     dock_prestaging_tolerance: 0.1
 
     # Types of docks
-    # simple_charging_dock first: husky_operations_manager's launch takes the charger's staging offset from the
-    # first plugin. precise_stop: the executor's precise final approach to a harvest stop (a "dock" at the stop pose,
-    # given in the goal; no detection): Nav2 stops staging_x_offset short of the stop, the controller below drives
-    # the rest and stops within docking_threshold (mocap lab, j100_0921, 2026-12-02: 0.7-3.0 cm, heading 1-6 deg;
-    # Nav2 alone 10-20 cm, 7 deg). The executor turns it on when this dock type is here.
-    dock_plugins: ['simple_charging_dock', 'precise_stop']
+    dock_plugins: ['simple_charging_dock']
     simple_charging_dock:
       plugin: 'opennav_docking::SimpleChargingDock'
       docking_threshold: 0.05 # Distance to consider the robot docked
@@ -414,12 +409,6 @@ docking_server:
       external_detection_rotation_pitch: 1.57
       external_detection_rotation_yaw: 0.0
       filter_coef: 0.1
-    precise_stop:
-      plugin: 'opennav_docking::SimpleNonChargingDock'
-      use_external_detection_pose: false
-      docking_threshold: 0.02
-      staging_x_offset: -0.4
-      staging_yaw_offset: 0.0
 
     # Dock server
     docks: ['jackal_charger']  # Input your docks here
@@ -428,10 +417,9 @@ docking_server:
       frame: map
       pose: [-1.00, -3.54, -1.5708]
       # pose: [0.0, 0.0, -1.5708]
-    # One controller for every dock type here. Tuned for the precise approach on j100_0921 (2026-12-02): k_phi 4.0
-    # (2.0: heading 1.5-10.6 deg at the stop, mean 6.0; 4.0: 1.4-5.9, mean 3.0). The charger docked with k_phi 1.5,
-    # v_angular_max 0.25: SimpleChargingDock counts as docked on position alone, and the robot stopped at the
-    # contacts still 6-7 deg from square to the charger.
+    # k_phi 4.0 / v_angular_max 0.4 (were 1.5 / 0.25): SimpleChargingDock counts as docked on position alone, and
+    # the robot stopped at the contacts still 6-7 deg from square to the charger; now within ~1 deg (j100_0921,
+    # 2026-12-02). Values from the harvest approach's tuning (harvest_approach_server below).
     controller:
       k_phi: 4.0   # Heading error gain. How aggressively the robot corrects its angle relative to the dock.
       k_delta: 2.0 # Lateral error gain. How aggressively the robot steers back onto the center line.
@@ -442,3 +430,47 @@ docking_server:
       slowdown_radius: 0.2 # Radius to begin slowdown
       projection_time: 1.0  # Projection timestep (s)
       dock_collision_threshold: 2.0 # Distance to ignore collisions near dock. Threshold increased due to size of husky  Default: 0.3
+
+# The executor's precise final approach to a harvest stop (husky_operations_manager, action_clients/
+# precise_approach.py): Nav2 stops precise_stop.staging_x_offset short of the stop, then this server drives the
+# rest to a "dock" at the stop pose given in the goal (no detection) and stops within docking_threshold. Mocap lab,
+# j100_0921, 2026-12-02: 0.7-3.6 cm, heading 1-7 deg (Nav2 alone 10-20 cm, ~7 deg; k_phi 2.0: heading up to
+# 10.6 deg). A docking server of its own, not a dock type on the charger's: its cmd_vel goes through the collision
+# monitor (navigation.launch.py remaps it to cmd_vel_smoothed; the charger's must bypass it to touch the charger),
+# and its controller checks for collisions up to dock_collision_threshold from the stop (the charger's ignores the
+# last 2 m). bringup_nav2_map starts it when this block is here; the executor uses it when it is here.
+harvest_approach_server:
+  ros__parameters:
+    enable_stamped_cmd_vel: true
+    controller_frequency: 50.0
+    initial_perception_timeout: 1.0
+    wait_charge_timeout: 1.0
+    dock_approach_timeout: 30.0
+    undock_linear_tolerance: 0.05
+    undock_angular_tolerance: 0.1
+    max_retries: 1
+    base_frame: "base_link"
+    fixed_frame: "odom"
+    dock_backwards: false
+    dock_prestaging_tolerance: 0.5
+    dock_plugins: ['precise_stop']
+    precise_stop:
+      plugin: 'opennav_docking::SimpleNonChargingDock'
+      use_external_detection_pose: false
+      docking_threshold: 0.02
+      staging_x_offset: -0.4
+      staging_yaw_offset: 0.0
+    controller:
+      k_phi: 4.0
+      k_delta: 2.0
+      v_linear_min: 0.05
+      v_linear_max: 0.15
+      v_angular_max: 0.4
+      slowdown_radius: 0.2
+      use_collision_detection: true
+      costmap_topic: "local_costmap/costmap_raw"
+      footprint_topic: "local_costmap/published_footprint"
+      projection_time: 1.0
+      simulation_step: 0.1
+      dock_collision_threshold: 0.05
+      transform_tolerance: 0.2
