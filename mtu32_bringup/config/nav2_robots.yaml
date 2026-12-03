@@ -109,7 +109,8 @@ robots:
   j100_0921:
     # the lab's mock-up harvesting site, made with the web UI's Map data collect in the mocap frame (map = Motive's
     # origin; Rigid Body 2, source ref) on 2026-12-02
-    map: mocap_map_3.yaml
+    # + the three lab lavender plants (floor markers, 45 cm) as obstacles: scripts/make_lab_farm.py --map (2026-12-03)
+    map: mocap_map_3_plants.yaml
     param_overrides:
       docking_server:
         ros__parameters:
