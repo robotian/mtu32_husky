@@ -1,3 +1,14 @@
+/**/ref_localizer:
+  ros__parameters:
+    # The lab (mock-up harvesting site in the mocap space): Motive only, never GPS (as j100_0921: with auto, a
+    # dropped rigid body switched map -> odom to the dual GPS, metres off indoors). map = Motive's origin.
+    source: ref
 /**/natnet_ref_pose:
   ros__parameters:
-    base_link_offset: [-0.097, -0.23094, 0.0004, -0.00502, 0.00134, 0.71998, 0.69397]
+    # Rigid Body 1 (Motive), measured 2026-12-03 with multirobot_sim's scripts/mocap_base_offset.py: robot still, a
+    # floor marker against each tyre's outer face (spacing 0.704 / 0.709 m across, 0.513 / 0.509 m along: the
+    # URDF's 0.512 m wheelbase), base_link = their centre minus the hubs' 9.5 mm left offset (URDF: hubs at y
+    # +0.2829 / -0.2639), 0.1335 m above the floor (wheel centres 0.029 m above base_link, radius 0.1625), yaw from
+    # the front-rear lines (one marker 5 mm off: ~0.6 deg). The previous value [-0.097, -0.23094, 0.0004, ...]
+    # had base_link 7.6 cm off and at the markers' height (0.87 m).
+    base_link_offset: [-0.04991, -0.17110, -0.70606, -0.00247, 0.00377, 0.71921, 0.69477]

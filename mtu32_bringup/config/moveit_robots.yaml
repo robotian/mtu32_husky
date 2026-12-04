@@ -14,3 +14,14 @@ j100_0921:
       arm_0_joint_4: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
       arm_0_joint_5: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 10.0}
       arm_0_joint_6: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 10.0}
+a300_00036:
+  # The same Gen3 lite and the same generated caps as j100_0921 (above): its limits, 2026-12-03 (cut_stem timed in
+  # place at a lab plant stop, stow_arm_cpp robots/a300_00036.real.yaml).
+  robot_description_planning:
+    joint_limits:
+      arm_0_joint_1: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_2: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_3: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_4: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 1.0}
+      arm_0_joint_5: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 10.0}
+      arm_0_joint_6: {has_velocity_limits: true, max_velocity: 1.0, has_acceleration_limits: true, max_acceleration: 10.0}

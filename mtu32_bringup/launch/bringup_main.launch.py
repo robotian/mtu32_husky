@@ -142,6 +142,10 @@ def launch_setup(context, *args, **kwargs):
     tf2pose_config = os.path.join(
         pkg_mtu32_bringup, 'config', f'{platform_model}', 'dock_pose_params.yaml'
     )
+    # A robot's own dock tag, over the platform's: config/dock_pose/<namespace>.yaml (e.g. a300_00036 in the mocap
+    # lab, whose Wiferion stand carries tag 2, unloading_station_april, not the platform's husky_charger_april)
+    robot_tf2pose = os.path.join(pkg_mtu32_bringup, 'config', 'dock_pose', f'{namespace}.yaml')
+    tf2pose_params = [tf2pose_config] + ([robot_tf2pose] if os.path.isfile(robot_tf2pose) else [])
 
     launch_file_moveit = PathJoinSubstitution([
         pkg_mtu32_bringup, 'launch', 'moveit.launch.py'
@@ -252,7 +256,7 @@ def launch_setup(context, *args, **kwargs):
                 name='tf2_pose_node',
                 executable='tf2_pose_node',
                 namespace=f'/{namespace}',
-                parameters=[tf2pose_config],
+                parameters=tf2pose_params,
                 remappings=remappings_tf,
             ),  
 
