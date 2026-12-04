@@ -1,8 +1,0 @@
-# a300_00036's dock tag (bringup_main.launch.py loads config/dock_pose/<namespace>.yaml after the platform's
-# dock_pose_params.yaml). The mocap lab's Wiferion stand carries AprilTag 2 (24 cm, unloading_station_april in
-# tags_36h11.yaml), not the platform's husky_charger_april (tag 8): without this the docking server never got a
-# detected_dock_pose ("Failed initial dock detection", 2026-12-03).
-/**:
-  tf2_pose_node:
-    ros__parameters:
-      target_frame: "unloading_station_april"

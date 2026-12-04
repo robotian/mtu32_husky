@@ -111,24 +111,30 @@ robots:
         ros__parameters:
           # The lab's Wiferion charger (2026-12-03): its AprilTag is ID 2 (24 cm, unloading_station_april in
           # tags_36h11.yaml; tf2_unloader_pose_node publishes it as detected_dock_pose too), centre (0.9335, 2.5178)
-          # in the map, 0.23 m up, facing -93.2 deg (535 samples, sd 0.8 mm / 0.3 deg). The robot on the pad (receiver
-          # centred, placed by hand and checked by eye): base_link (0.900, 1.475), heading 90.6 deg, 1.04 m in front
-          # of the tag: the dock pose below. (A first placement at y 1.664,
-          # 0.855 m from the tag, was 19 cm too far forward.) The detection offsets are what that pose is from the
+          # in the map, 0.23 m up, facing -93.2 deg (535 samples, sd 0.8 mm / 0.3 deg). The charging pad is on the
+          # robot's right side and the charger stands beside it, so the last metre must be a straight line with the
+          # pads 3-4 cm apart: placed by hand that way, base_link (0.9036, 1.4406), heading 90.35 deg: the dock pose
+          # below (2026-12-03; 0.900, 1.475 before, and docking pushed the charger away). Staging 1.5 m straight back
+          # on that line, (0.913, -0.059): the robot reversed from the dock along it, 0.0 cm off the line. (A first
+          # placement at y 1.664 was 19 cm too far forward.) The detection offsets are what the dock pose is from the
           # tag, kept for a docking by detection.
-          # Docked on that pose by mocap, not the tag: the stand's tag (centre 0.23 m up, bottom edge 0.11) is below
-          # the a300's camera (0.43 m up, ~42 deg vertical view); within ~0.6 m its lower half leaves the image, and
-          # all three tries lost the detection on the final approach (2026-12-03). The lab's map pose is mocap's.
+          # Docked by the tag (2026-12-03, back from docking on the mocap pose: started off the line, it curved in and
+          # missed the pad by 3-6 cm). The stand's tag is now the platform's: ID 8, 16 cm (husky_charger_april),
+          # raised so the camera (0.43 m up, level) still sees it from the pad (tag 2, lower, was lost ~0.6 m out);
+          # centre (0.9331, 2.0501), facing -88.55 deg (265 samples). The detection offsets put the docked pose on the
+          # pad pose below (0.609 m in front of the tag, 4.5 cm to its left).
           # The dock's plugin instance is wiferion_charging_dock (a300/nav2_map.yaml), not simple_charging_dock.
-          # Staging 1.0 m back (the platform's 1.5): at (0.910, 0.475), just north of the lab row's lane (it reaches
-          # y 0.43: harvest.single_row_lane_width 1.8), so a charge trip doesn't first leave the lane by its end.
+          # in at 0.05 m/s near the pad (was 0.15): the pad is on the robot's right and the charger beside it
+          controller:
+            v_linear_min: 0.05
           wiferion_charging_dock:
-            use_external_detection_pose: false
-            staging_x_offset: -1.0
-            external_detection_translation_x: -1.043
-            external_detection_translation_y: 0.044
+            use_external_detection_pose: true
+            staging_x_offset: -1.5
+            docking_threshold: 0.015  # the platform's 0.05 stopped 5.4 cm short of the pad
+            external_detection_translation_x: -0.609
+            external_detection_translation_y: 0.045
           wiferion_charger:
-            pose: [0.900, 1.475, 1.5813]
+            pose: [0.9036, 1.4406, 1.5769]
       # The executor's precise final approach to a harvest stop (j100/nav2.yaml's block; its presence starts the
       # server, bringup_nav2_map): Nav2 alone left the a300 4-9 cm from its three lab stops (0.10 m goal tolerance,
       # 2026-12-03), too far for the cutter's patches. Two changes from the j100's: no collision check of its own
