@@ -107,6 +107,18 @@ robots:
   a300_00036:
     map: mocap_map_3_plants.yaml
     param_overrides:
+      # The planner's footprint 0.44 m wide instead of the robot's 0.70 m (2026-12-04). The inflation layer's
+      # inscribed band (cost 253) reaches the footprint's inscribed radius out from every obstacle, and Smac's
+      # footprint check calls any footprint cell in it a collision: at the lab's harvest stops (cutter_offset_y 0.02:
+      # base_link 0.47 m from a plant disc, the robot's side 12 cm from it) 256 cells were in the 0.35 m band, and a
+      # pose facing the row 12 cm off a disc was "Start occupied" for every next goal. With half-width 0.22 the band
+      # is 0.22 m and the planner keeps the real side >= ~9 cm off obstacles. Only the global costmap: the local
+      # costmap, the controller, the collision monitor and the docking servers keep the real footprint. The other
+      # robots' fleet_obstacles take this one (global_costmap/published_footprint): they see the a300 0.44 m wide.
+      global_costmap:
+        global_costmap:
+          ros__parameters:
+            footprint: "[ [0.495, 0.22], [0.495, -0.22], [-0.495, -0.22], [-0.495, 0.22] ]"
       docking_server:
         ros__parameters:
           # The lab's Wiferion charger (2026-12-03): its AprilTag is ID 2 (24 cm, unloading_station_april in
