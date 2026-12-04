@@ -118,14 +118,15 @@ robots:
           # -y; 145 detections averaged 2026-12-02. The pose is base_link docked, as SimpleChargingDock derives it
           # from a detection (external_detection_translation -0.28 / 0.08, rotation pitch 1.57); staging 0.8 m back
           # at (0.042, 0.736).
-          # 15 mm further back (2026-12-03): docked, the receiver pad stopped ~10 mm from the charger's coil (base_link
-          # at y 1.504-1.510 in 8 dockings, repeatable to +-3 mm), and the charge barely outran the robot's load
-          # (TODO.md); 25 mm is the gap wanted. Both the detection offset (-0.28 -> -0.295, the pose the docking
-          # controller drives to) and the static pose (staging, the executor's docked check) move.
+          # The receiver pad's gap to the charger's coil (2026-12-03): at -0.28 it stopped ~10 mm from it (base_link
+          # at y 1.504-1.510 in 8 dockings, repeatable to +-3 mm) and the charge barely outran the robot's load
+          # (TODO.md); at -0.295 (~25 mm, y 1.491) the charge still cycled on/off every few minutes and stalled at
+          # 71-73 % for 30+ min; now -0.285 (~15 mm). The detection offset (the pose the docking controller drives
+          # to) and the static pose (staging, the executor's docked check) move together.
           simple_charging_dock:
-            external_detection_translation_x: -0.295
+            external_detection_translation_x: -0.285
           jackal_charger:
-            pose: [0.036, 1.521, 1.5784]
+            pose: [0.036, 1.531, 1.5784]
       # Turn first, then drive straight (trial on this robot, 2026-12-03). A skid-steer robot's centre moves when it
       # turns in place, so mixing small turns and small position corrections never settles. With DUBIN (forward
       # only, 0.4 m radius) a close goal 90-180 deg off became a 2.7-3 m loop whose side flipped with each replan:
